@@ -1,140 +1,68 @@
-import { useEffect, useState } from "react";
-import {
-  obtenerEstudiantes,
-  crearEstudiante,
-  eliminarEstudiante,
-  actualizarEstudiante,
-} from "./services/estudiante.service";
+import { useState } from "react";
+import { useStudents } from "./hooks/useStudents";
 
-type Estudiante = {
-  id: string;
-  nombre: string;
-  email: string;
-  curso: number;
-};
+import StudentList from "./components/StudentList";
+import StudentForm from "./components/StudentForm";
+import type { Student } from "./domain/types/Student";
 
-export default function App() {
-  const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
+function App() {
+  const { students, create, update, remove } = useStudents();
 
-  // Formulario
-  const [nombre, setNombre] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [curso, setCurso] = useState<number>(1);
+  const [course, setCourse] = useState(1);
 
-  // Control de edición
-  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
-  // Cargar datos iniciales
-  useEffect(() => {
-    setEstudiantes(obtenerEstudiantes());
-  }, []);
+  const handleSave = () => {
+    if (!name || !email) return;
 
-  // CREATE + UPDATE
-  function handleSave() {
-    if (!nombre.trim() || !email.trim()) return;
-
-    if (editandoId) {
-      // UPDATE
-      actualizarEstudiante(editandoId, {
-        nombre,
-        email,
-        curso,
-      });
+    if (editingId) {
+      update(editingId, { name, email, course });
     } else {
-      // CREATE
-      crearEstudiante({
+      create({
         id: crypto.randomUUID(),
-        nombre,
+        name,
         email,
-        curso,
+        course,
       });
     }
 
-    setEstudiantes(obtenerEstudiantes());
-
-    // reset
-    setEditandoId(null);
-    setNombre("");
+    setName("");
     setEmail("");
-    setCurso(1);
-  }
+    setCourse(1);
+    setEditingId(null);
+  };
 
-  // DELETE
-  function handleDelete(id: string) {
-    eliminarEstudiante(id);
-    setEstudiantes(obtenerEstudiantes());
-  }
-
-  // EDIT (cargar datos en formulario)
-  function handleEdit(e: Estudiante) {
-    setEditandoId(e.id);
-    setNombre(e.nombre);
-    setEmail(e.email);
-    setCurso(e.curso);
-  }
+  const handleEdit = (s: Student) => {
+    setName(s.name);
+    setEmail(s.email);
+    setCourse(s.course);
+    setEditingId(s.id);
+  };
 
   return (
     <div style={{ padding: 20 }}>
-      <h1>📚 Estudiantes</h1>
+      <h1>📚 Students CRUD - Nivel 5</h1>
 
-      {/* FORMULARIO */}
-      <div style={{ marginBottom: 20 }}>
-        <h3>
-          {editandoId ? "✏️ Editar estudiante" : "➕ Añadir estudiante"}
-        </h3>
+      <StudentForm
+        name={name}
+        email={email}
+        course={course}
+        setName={setName}
+        setEmail={setEmail}
+        setCourse={setCourse}
+        onSave={handleSave}
+        editing={!!editingId}
+      />
 
-        <input
-          placeholder="Nombre"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-        />
-
-        <br />
-
-        <input
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <br />
-
-        <input
-          type="number"
-          placeholder="Curso"
-          value={curso}
-          onChange={(e) => setCurso(Number(e.target.value))}
-        />
-
-        <br />
-
-        <button onClick={handleSave}>
-          {editandoId ? "💾 Guardar cambios" : "➕ Añadir estudiante"}
-        </button>
-      </div>
-
-      {/* LISTA */}
-      <ul>
-        {estudiantes.map((e) => (
-          <li key={e.id} style={{ marginBottom: 8 }}>
-            {e.nombre} - {e.email} - Curso {e.curso}
-
-            <button
-              onClick={() => handleEdit(e)}
-              style={{ marginLeft: 10 }}
-            >
-              ✏️ Editar
-            </button>
-
-            <button
-              onClick={() => handleDelete(e.id)}
-              style={{ marginLeft: 10 }}
-            >
-              ❌ Borrar
-            </button>
-          </li>
-        ))}
-      </ul>
+      <StudentList
+        students={students}
+        onEdit={handleEdit}
+        onDelete={remove}
+      />
     </div>
   );
 }
+
+export default App;
