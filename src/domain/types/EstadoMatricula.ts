@@ -1,4 +1,4 @@
-import { Asignatura } from "./Asignatura";
+import type { Asignatura } from "./Asignatura";
 
 export interface MatriculaActiva {
   tipo: "ACTIVA";
