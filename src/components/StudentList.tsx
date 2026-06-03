@@ -1,29 +1,23 @@
 import StudentItem from "./StudentItem";
-
-type Estudiante = {
-  id: string;
-  nombre: string;
-  email: string;
-  curso: number;
-};
+import type { Student } from "../domain/types/Student";
 
 type Props = {
-  estudiantes: Estudiante[];
-  onEdit: (e: Estudiante) => void;
+  students: Student[];
+  onEdit: (s: Student) => void;
   onDelete: (id: string) => void;
 };
 
 export default function StudentList({
-  estudiantes,
+  students,
   onEdit,
   onDelete,
 }: Props) {
   return (
     <ul>
-      {estudiantes.map((e) => (
+      {students.map((s) => (
         <StudentItem
-          key={e.id}
-          estudiante={e}
+          key={s.id}
+          student={s}
           onEdit={onEdit}
           onDelete={onDelete}
         />

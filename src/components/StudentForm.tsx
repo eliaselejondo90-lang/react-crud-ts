@@ -1,32 +1,30 @@
 type Props = {
-  nombre: string;
+  name: string;
   email: string;
-  curso: number;
-  setNombre: (v: string) => void;
+  course: number;
+  setName: (v: string) => void;
   setEmail: (v: string) => void;
-  setCurso: (v: number) => void;
+  setCourse: (v: number) => void;
   onSave: () => void;
-  editando: boolean;
+  editing: boolean;
 };
 
 export default function StudentForm({
-  nombre,
+  name,
   email,
-  curso,
-  setNombre,
+  course,
+  setName,
   setEmail,
-  setCurso,
+  setCourse,
   onSave,
-  editando,
+  editing,
 }: Props) {
   return (
     <div>
-      <h3>{editando ? "Editar estudiante" : "Añadir estudiante"}</h3>
-
       <input
         placeholder="Nombre"
-        value={nombre}
-        onChange={(e) => setNombre(e.target.value)}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
       />
 
       <input
@@ -37,12 +35,12 @@ export default function StudentForm({
 
       <input
         type="number"
-        value={curso}
-        onChange={(e) => setCurso(Number(e.target.value))}
+        value={course}
+        onChange={(e) => setCourse(Number(e.target.value))}
       />
 
       <button onClick={onSave}>
-        {editando ? "Guardar" : "Añadir"}
+        {editing ? "Guardar" : "Añadir"}
       </button>
     </div>
   );

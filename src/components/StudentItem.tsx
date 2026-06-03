@@ -1,27 +1,35 @@
-type Estudiante = {
-  id: string;
-  nombre: string;
-  email: string;
-  curso: number;
-};
+import type { Student } from "../domain/types/Student";
 
 type Props = {
-  estudiante: Estudiante;
-  onEdit: (e: Estudiante) => void;
+  student: Student;
+  onEdit: (s: Student) => void;
   onDelete: (id: string) => void;
 };
 
 export default function StudentItem({
-  estudiante,
+  student,
   onEdit,
   onDelete,
 }: Props) {
   return (
     <li>
-      {estudiante.nombre} - {estudiante.email} - Curso {estudiante.curso}
+      <span>
+        {student.name} - {student.email} - Curso {student.course}
+      </span>
 
-      <button onClick={() => onEdit(estudiante)}>Editar</button>
-      <button onClick={() => onDelete(estudiante.id)}>Borrar</button>
+      <button
+        type="button"
+        onClick={() => onEdit(student)}
+      >
+        Editar
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onDelete(student.id)}
+      >
+        Eliminar
+      </button>
     </li>
   );
 }
